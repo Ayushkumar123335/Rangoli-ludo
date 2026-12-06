@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rangil Ludo</title><meta name="theme-color" content="#7C4DFF"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rangil Ludo"><meta name="description" content="Rangil Ludo: a family-friendly Ludo-style board game">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap">
+<style>
+:root{--bg:#FFF8EC;--card:#fff;--ink:#2b2350;--line:#e4dccb;--cell:#fff;--c0:#FF5A5F;--c1:#2EC27E;--c2:#FFC93C;--c3:#3D8BFD;--a1:#7C4DFF;--a2:#FF8A3D;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17142b;--card:#241f45;--ink:#f3efff;--line:#3a3466;--cell:#2e2858;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17142b;--card:#241f45;--ink:#f3efff;--line:#3a3466;--cell:#2e2858;color-scheme:dark}
+html,body{height:100%;margin:0}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:600 16px Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,.hd{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;margin:0}
+.scr{display:none;height:100%;flex-direction:column;align-items:center;padding:12px;gap:10px;overflow:auto}.scr.on{display:flex}
+#splash{justify-content:center;background:linear-gradient(160deg,var(--a1),var(--a2));color:#fff}
+#splash h1{font-size:44px}.ld{width:160px;height:8px;border-radius:9px;background:#fff4;overflow:hidden}.ld i{display:block;height:100%;width:0;background:#fff;animation:ld 1.3s forwards}@keyframes ld{to{width:100%}}
+.logo{animation:sp 3s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.btn{border:0;border-radius:18px;padding:14px 18px;font:800 18px "Baloo 2",sans-serif;color:#fff;background:var(--a1);width:100%;max-width:340px;box-shadow:0 4px 0 #0003;cursor:pointer}
+.btn.o{background:var(--a2)}.btn.g{background:var(--card);color:var(--ink);border:2px solid var(--line)}.btn:active{transform:translateY(2px)}
+.menu{display:flex;flex-direction:column;gap:12px;align-items:center;width:100%;margin-top:6px}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:20}.modal.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:460px;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;max-height:90%;overflow:auto}
+.seg{display:flex;gap:8px}.seg button{flex:1;padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:800 15px Nunito,sans-serif}.seg button.on{background:var(--a1);color:#fff;border-color:var(--a1)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+.sw{width:50px;height:28px;border-radius:20px;background:var(--line);position:relative;border:0}.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:var(--c1)}.sw.on::after{left:25px}
+#top{display:flex;align-items:center;gap:8px;width:100%;max-width:520px}
+#turn{flex:1;font:800 18px "Baloo 2",sans-serif;display:flex;align-items:center;gap:8px}#turn b{width:18px;height:18px;border-radius:50%;display:inline-block}
+.ib{border:0;background:var(--card);color:var(--ink);width:40px;height:40px;border-radius:14px;font-size:18px;box-shadow:0 2px 0 var(--line)}
+#tm{width:100%;max-width:520px;height:8px;background:var(--line);border-radius:9px;overflow:hidden}#tb{height:100%;width:100%;background:var(--a2)}
+#chips{display:flex;gap:6px;width:100%;max-width:520px}.chip{flex:1;border-radius:12px;padding:5px 4px;text-align:center;font-size:13px;font-weight:800;background:var(--card);border:3px solid transparent;color:var(--ink)}.chip.act{border-color:var(--ink)}.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+#board{position:relative;width:100%;aspect-ratio:1;display:grid;grid:repeat(15,1fr)/repeat(15,1fr);background:var(--line);border-radius:10px;overflow:hidden;gap:0;box-shadow:0 6px 0 #0002;flex:none}
+#board>div{border:.5px solid var(--line);display:grid;place-items:center;font-size:2.6vmin;color:#0007;min-width:0}
+.tk{position:absolute;width:6.667%;height:6.667%;display:grid;place-items:center;transition:left .15s,top .15s;z-index:3;pointer-events:none}
+.tk i{width:84%;height:84%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9,transparent 45%),var(--col);border:2px solid #fff;box-shadow:0 2px 4px #0006;transform:translateX(var(--dx,0)) scale(var(--sc,1))}
+.tk.fly{transition:left .6s,top .6s}
+.tk.mv{z-index:5;pointer-events:auto;cursor:pointer}.tk.mv i{animation:pl .6s infinite alternate}@keyframes pl{to{transform:translateX(var(--dx,0)) scale(1.2);box-shadow:0 0 0 3px #fff,0 0 10px 4px var(--col)}}
+#dz{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:2px}#bw{position:relative;width:min(calc(100vw - 16px),520px,max(260px,calc(100dvh - 400px)));flex:none}#ts,#bs{height:66px}
+#dice{position:absolute;z-index:6;left:6px;top:3px;width:60px;height:60px;perspective:360px;cursor:pointer;touch-action:manipulation;transition:left .6s cubic-bezier(.3,.9,.3,1),top .6s cubic-bezier(.3,.9,.3,1),filter .3s}#dice.rdy{animation:bn .7s infinite alternate}@keyframes bn{to{transform:translateY(-6px)}}
+#cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.3,1)}
+.fc{position:absolute;inset:0;background:var(--df,#fff);border-radius:13px;border:2px solid #d9d2ee;display:grid;grid:repeat(3,1fr)/repeat(3,1fr);padding:10px;backface-visibility:hidden}.fc span{border-radius:50%;margin:12%}.fc span.p{background:var(--dp,#2b2350)}
+.fc:nth-child(1){transform:translateZ(30px)}.fc:nth-child(2){transform:rotateY(90deg) translateZ(30px)}.fc:nth-child(3){transform:rotateX(90deg) translateZ(30px)}.fc:nth-child(4){transform:rotateX(-90deg) translateZ(30px)}.fc:nth-child(5){transform:rotateY(-90deg) translateZ(30px)}.fc:nth-child(6){transform:rotateY(180deg) translateZ(30px)}
+#hint{font:800 16px "Baloo 2",sans-serif;max-width:130px}
+#toast{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:20px;font-weight:800;z-index:40;display:none}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:30}
+.rk{display:flex;align-items:center;gap:10px;font:800 20px "Baloo 2",sans-serif;padding:6px 0}.rk i{width:20px;height:20px;border-radius:50%}
+.tk.ht{z-index:6}.tk.ht i{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--a1),0 0 18px 8px var(--a1)!important}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.st div{background:var(--bg);border-radius:14px;padding:8px;text-align:center;font:800 20px 'Baloo 2',sans-serif}.st small{display:block;font:700 12px Nunito,sans-serif;opacity:.7}
+.dg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.dg div{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 2px;text-align:center;font:800 15px 'Baloo 2',sans-serif}.dg .cur{border-color:var(--a2);background:#FF8A3D22}.dg .dn{opacity:.45}
+[data-bt=wooden]{--cell:#F4DDB0;--line:#9A6A35}[data-bt=neon]{--cell:#13112b;--line:#00E5FF66}[data-bt=space]{--cell:#151a52;--line:#4A5BD6}
+#board[data-bt=neon]{box-shadow:0 0 18px #00e5ff88,0 0 0 2px #00e5ff}#board[data-bt=space]{background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:22px 22px}
+#board[data-bt=neon]>div,#board[data-bt=space]>div{color:#fffa}
+[data-ds=midnight]{--df:#1d1850;--dp:#FFC93C}[data-ds=candy]{--df:#FFD6EA;--dp:#D6336C}
+[data-ts=star] .tk i,[data-ts=star] .pk{border-radius:0;border:0;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+[data-ts=gem] .tk i,[data-ts=gem] .pk{border-radius:0;border:0;clip-path:polygon(50% 0,100% 40%,50% 100%,0 40%)}
+[data-ts=star] .tk,[data-ts=gem] .tk,[data-ts=hex] .tk{filter:drop-shadow(0 1px 1.5px #000b)}.tk.mv{filter:drop-shadow(0 0 5px #fff)}
+.pk{display:inline-block;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9,transparent 45%),var(--col);border:2px solid #fff;box-shadow:0 1px 3px #0006}
+.md{display:grid;grid:repeat(3,1fr)/repeat(3,1fr);width:46px;height:46px;padding:6px;border-radius:11px;background:var(--df,#fff);border:2px solid #d9d2ee}.md span{border-radius:50%;margin:10%}.md span.p{background:var(--dp,#2b2350)}
+a{color:var(--a1);font-weight:800}#pb{line-height:1.5;font-size:15px;width:100%;max-width:640px}#pb h3{font:800 18px "Baloo 2",sans-serif;margin:14px 0 4px}#pb input,#pb textarea{width:100%;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin:6px 0;font:600 16px Nunito,sans-serif}
+.tag{opacity:.85;font:700 15px Nunito,sans-serif;margin:-6px 0 0}
+[data-bt=candy]{--cell:#FFE3F0;--line:#E88AB8}[data-bt=ocean]{--cell:#D9F2FF;--line:#3A8DBF}
+[data-ds=gold]{--df:#FFE27A;--dp:#7A4B00}[data-ds=ice]{--df:#DDF4FF;--dp:#2A7FB8}
+[data-ts=hex] .tk i,[data-ts=hex] .pk{border-radius:0;border:0;clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)}
+[data-ts=square] .tk i,[data-ts=square] .pk{border-radius:28%}
+body{touch-action:manipulation;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}
+.scr.on{animation:fi .25s ease-out}@keyframes fi{from{opacity:0;transform:translateY(8px)}}
+.modal.on .sheet{animation:up .25s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.chip{transition:border-color .2s,transform .2s}.chip.act{transform:scale(1.06)}#tb{transition:width .1s linear}.tk i{transition:transform .15s}#hint{min-height:22px}
+@keyframes hp{50%{transform:translateY(-40%) scale(1.12)}}.tk.hp{animation:hp .15s ease-out}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+/* Paste your Firebase Web App config from Firebase Console > Project settings > Your apps. */
+window.RANGIL_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCzjhKNy8mZx1rh27DUXa6PnUlLW9Yz-rU",
+  authDomain: "rangoli-ludo-49809.firebaseapp.com",
+  projectId: "rangoli-ludo-49809",
+  storageBucket: "rangoli-ludo-49809.firebasestorage.app",
+  messagingSenderId: "1046196357098",
+  appId: "1:1046196357098:web:75ba8856b58db1c7c65493",
+  measurementId: "G-6737MRW6XY"
+};
+</script>
+</head><body>
+<section id="splash" class="scr on"><svg class="logo" width="96" height="96" viewBox="0 0 100 100"><path d="M50 50L50 4A46 46 0 0 1 96 50Z" fill="#2EC27E"/><path d="M50 50L96 50A46 46 0 0 1 50 96Z" fill="#FFC93C"/><path d="M50 50L50 96A46 46 0 0 1 4 50Z" fill="#3D8BFD"/><path d="M50 50L4 50A46 46 0 0 1 50 4Z" fill="#FF5A5F"/><circle cx="50" cy="50" r="14" fill="#fff"/></svg><h1>Rangil Ludo</h1><div class="tag" style="color:#fff">Roll · Hop · Win!</div><div class="ld"><i></i></div></section>
+
+<section id="wel" class="scr"><h1 style="font-size:34px" data-i="welcome"></h1><input id="wn" maxlength="12" data-ph="yourName" style="width:100%;max-width:340px;font:800 20px 'Baloo 2',sans-serif;padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)"><div class="seg" id="wav" style="flex-wrap:wrap;max-width:340px"></div><label style="display:flex;gap:10px;align-items:flex-start;max-width:340px"><input type="checkbox" id="wc" style="width:22px;height:22px;flex:none"><span id="wl"></span></label><button class="btn" id="bWel" disabled style="opacity:.5" data-i="cont"></button></section>
+<section id="del" class="scr" style="max-width:480px;margin:0 auto;width:100%"><h2 style="color:#e03131" data-i="delAcc"></h2><p data-i="delWarn"></p><small data-i="typeDel"></small><input id="dt" autocomplete="off" placeholder="DELETE" style="width:100%;font:800 22px 'Baloo 2',sans-serif;text-align:center;padding:10px;border-radius:14px;border:2px solid #e03131;background:var(--card);color:var(--ink)"><button class="btn" id="bDelGo" disabled style="background:#e03131" data-i="delGo"></button><button class="btn g" id="bDelNo" data-i="cancel"></button><div id="dm" class="hd"></div><a href="#delete-account" data-i="delPage"></a></section>
+<section id="pub" class="scr" style="align-items:center"><button class="btn g" id="bPubBack" style="width:auto;align-self:flex-start;padding:8px 16px" data-i="back"></button><h2 id="pt"></h2><div id="pb"></div></section>
+<section id="startChoice" class="scr" style="justify-content:center;gap:14px;max-width:480px;margin:0 auto;width:100%;text-align:center"><h1 style="font-size:34px">Rangil Ludo</h1><p class="hd" data-i="chooseStart"></p><button class="btn" id="bChoiceEmail" data-i="emailStart"></button><button class="btn o" id="bChoiceGuest" data-i="guestStart"></button><button class="btn g" id="bChoiceOffline" data-i="offlineStart"></button><small class="hd" data-i="offlineHint"></small></section>
+<section id="home" class="scr"><div style="display:flex;gap:8px;width:100%;max-width:420px;align-items:center"><button class="btn g" id="bProf" style="flex:1;padding:8px 12px;font-size:16px;text-align:left"></button><button class="ib" id="bQ" style="width:48px;height:48px;font-size:22px">📜</button><button class="ib" id="bDaily" style="width:48px;height:48px;font-size:22px">🎁</button></div><svg width="72" height="72" viewBox="0 0 100 100"><path d="M50 50L50 4A46 46 0 0 1 96 50Z" fill="#2EC27E"/><path d="M50 50L96 50A46 46 0 0 1 50 96Z" fill="#FFC93C"/><path d="M50 50L50 96A46 46 0 0 1 4 50Z" fill="#3D8BFD"/><path d="M50 50L4 50A46 46 0 0 1 50 4Z" fill="#FF5A5F"/><circle cx="50" cy="50" r="14" fill="var(--cell)"/></svg>
+<h1 style="font-size:38px">Rangil Ludo</h1>
+<div class="menu"><button class="btn" id="bRes" style="display:none" data-i="resume"></button><button class="btn" data-m="cpu" data-i="vsCpu"></button><button class="btn o" data-m="pass" data-i="pass"></button><button class="btn g" id="bOn" data-i="online"></button><button class="btn o" id="bModes" data-i="modes"></button><div style="display:flex;gap:10px;width:100%;max-width:340px"><button class="btn g" id="bLd" style="flex:1;padding:14px 6px" data-i="leader"></button><button class="btn g" id="bFr" style="flex:1;padding:14px 6px" data-i="friends"></button></div><button class="btn g" id="bShop" data-i="shop"></button><button class="btn g" id="bSet" data-i="settings"></button></div><div style="display:flex;gap:14px;font-size:13px"><a href="#privacy-policy" data-i="privacy"></a><a href="#terms" data-i="terms"></a></div></section>
+
+<section id="game" class="scr"><div id="top"><button class="ib" id="bQuit">🏠</button><div id="turn"></div><button class="ib" id="bSet2">⚙️</button></div><div id="tm"><div id="tb"></div></div><div id="chips"></div><div id="bw"><div id="ts"></div><div id="board"></div><div id="bs"></div><div id="dice"><div id="cube"></div></div></div>
+<div id="dz"><div id="hint"></div><button class="ib" id="bHint" style="width:auto;padding:0 12px;font:800 14px Nunito,sans-serif">💡 10🪙</button></div><div id="rx" style="display:none;flex-wrap:wrap;gap:6px;justify-content:center;max-width:520px"></div></section>
+
+<div class="modal" id="mSetup"><div class="sheet"><h2 id="sT"></h2><div id="sLv"><div class="hd" data-i="level"></div><div class="seg" id="gLv"></div></div><div id="sPl"><div class="hd" data-i="players"></div><div class="seg" id="gN"></div></div><button class="btn" id="bGo" data-i="start"></button><button class="btn g" data-x="mSetup" data-i="back"></button></div></div>
+
+<div class="modal" id="mSet"><div class="sheet"><h2 data-i="settings"></h2><div id="tg"></div><div class="row"><span data-i="lang"></span><div class="seg" id="gLang" style="width:160px"><button data-l="en">EN</button><button data-l="hi">हिं</button></div></div><div class="hd" data-i="account"></div><div style="display:flex;gap:14px;flex-wrap:wrap"><a href="#privacy-policy" data-i="privacy"></a><a href="#terms" data-i="terms"></a><a href="#delete-account" data-i="delPage"></a></div><button class="btn g" id="bDelAcc" style="color:#e03131" data-i="delAcc"></button><button class="btn g" data-x="mSet" data-i="back"></button></div></div>
+
+<div class="modal" id="mRes"><div class="sheet" style="align-items:center"><h2 data-i="results"></h2><div id="rks"></div><div id="rw" class="hd" style="font-size:24px"></div><div id="rw2" class="hd" style="font-size:20px"></div><div id="bk" style="font-size:14px;width:100%;max-width:300px"></div><button class="btn" id="bAgain" data-i="playAgain"></button><button class="btn g" id="bHome" data-i="home"></button></div></div>
+<div class="modal" id="mOn"><div class="sheet"><h2 data-i="online"></h2><div id="fbStatus" class="hd" style="font-size:13px;text-align:center">Firebase: connecting…</div><input id="fbEmail" type="email" autocomplete="email" placeholder="Email address" style="width:100%;font:700 17px Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"><input id="fbPass" type="password" autocomplete="current-password" placeholder="Password (6+ characters)" style="width:100%;font:700 17px Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"><div class="row" style="gap:8px"><button class="btn o" id="bSignup" style="flex:1">Create account</button><button class="btn o" id="bLogin" style="flex:1">Log in</button></div><button class="btn o" id="bCreate" data-i="create"></button><button class="btn g" data-x="mOn" data-i="back"></button></div></div>
+<div class="modal" id="mLb"><div class="sheet"><h2 id="lbC" style="text-align:center;letter-spacing:6px;font-size:36px"></h2><div id="lbP"></div><button class="btn o" id="bRdy" data-i="ready"></button><button class="btn" id="bStart" data-i="start"></button><button class="btn g" id="bLeave" data-i="leave"></button></div></div>
+<div class="modal" id="mProf"><div class="sheet"><h2 data-i="profile"></h2><input id="pn" maxlength="12" style="font:800 20px 'Baloo 2',sans-serif;padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"><div class="seg" id="av" style="flex-wrap:wrap"></div><div style="height:10px;border-radius:9px;background:var(--line);overflow:hidden"><div id="xb" style="height:100%;background:var(--a1)"></div></div><div class="st" id="st"></div><button class="btn g" data-x="mProf" data-i="back"></button></div></div>
+<div class="modal" id="mDaily"><div class="sheet"><h2 data-i="daily"></h2><div class="dg" id="dg"></div><button class="btn o" id="bClaim"></button><button class="btn g" data-x="mDaily" data-i="back"></button></div></div>
+<div class="modal" id="mShop"><div class="sheet"><div class="row"><h2 data-i="shop"></h2><b id="shC" class="hd" style="font-size:20px"></b></div>
+<div id="pvB" style="padding:10px;border-radius:16px;background:var(--bg);display:flex;gap:14px;align-items:center;justify-content:center"><div id="pvG" style="display:grid;grid:repeat(3,28px)/repeat(5,28px);background:var(--line);border-radius:8px;overflow:hidden"></div><div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div class="md"><span class="p"></span><span class=""></span><span class="p"></span><span class=""></span><span class="p"></span><span class=""></span><span class="p"></span><span class=""></span><span class="p"></span></div><div class="tk" style="position:static;width:auto;height:auto;display:flex;gap:6px"><i class="pk" style="--col:var(--c0)"></i><i class="pk" style="--col:var(--c3)"></i></div></div></div>
+<div class="seg" id="shT"></div><div id="shL"></div><button class="btn g" data-x="mShop" data-i="back"></button></div></div>
+<div class="modal" id="mModes"><div class="sheet"><h2 data-i="modes"></h2><button class="btn" data-q="quick" data-i="quick"></button><button class="btn o" data-q="team" data-i="team"></button><button class="btn" data-q="tour" data-i="tour"></button><button class="btn g" data-x="mModes" data-i="back"></button></div></div>
+<div class="modal" id="mLd"><div class="sheet"><h2 data-i="leader"></h2><div class="seg" id="ldT"></div><div id="ldL"></div><button class="btn g" data-x="mLd" data-i="back"></button></div></div>
+<div class="modal" id="mFr"><div class="sheet"><h2 data-i="friends"></h2><small data-i="myCode"></small><div id="frC" class="hd" style="font-size:34px;letter-spacing:6px;text-align:center"></div><button class="btn o" id="bInv" data-i="invite"></button><div class="row" style="gap:8px"><input id="frI" maxlength="6" placeholder="ABC123" style="flex:1;min-width:0;font:800 20px 'Baloo 2',sans-serif;padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);text-transform:uppercase"><button class="btn" id="bAdd" style="width:auto;padding:10px 18px" data-i="add"></button></div><div id="frL"></div><button class="btn g" data-x="mFr" data-i="back"></button></div></div>
+<div class="modal" id="mQ"><div class="sheet"><h2 data-i="quests"></h2><div id="qL"></div><button class="btn g" data-x="mQ" data-i="back"></button></div></div>
+<div id="offb" style="position:fixed;top:0;left:0;right:0;background:#e03131;color:#fff;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;text-align:center;font-weight:800;z-index:50;display:none"></div>
+<div id="fl" style="position:fixed;left:50%;top:30%;transform:translateX(-50%);font:800 26px 'Baloo 2',sans-serif;background:var(--card);color:var(--ink);padding:8px 16px;border-radius:20px;display:none;z-index:25;box-shadow:0 4px 12px #0004"></div>
+<div id="toast"></div><canvas id="cf"></canvas>
+
+<script>
+/* ============ DATA ============ */
+const TRACK=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]]; // 52 squares, clockwise
+const START=[0,13,26,39], SAFE=new Set([0,8,13,21,26,34,39,47]);
+const BASE=[[0,0],[0,9],[9,9],[9,0]], SPOT=[[1.5,1.5],[1.5,3.5],[3.5,1.5],[3.5,3.5]];
+const HOME=(c,k)=>[[7,1+k],[1+k,7],[7,13-k],[13-k,7]][c];
+const CNT=[[7,6.55],[6.55,7],[7,7.45],[7.45,7]];
+const COL=['--c0','--c1','--c2','--c3'], CN={en:['Red','Green','Yellow','Blue'],hi:['लाल','हरा','पीला','नीला']};
+const TX={en:{vsCpu:'Vs Computer',pass:'Pass & Play',online:'Online',resume:'Resume game',settings:'Settings',easy:'Easy',med:'Medium',hard:'Hard',level:'Difficulty',players:'Players',start:'Start',back:'Back',lang:'Language',sound:'Sound effects',music:'Music',vib:'Vibration',auto:'Auto-move',dark:'Dark mode',three6:'Three 6s! Turn lost',noMove:'No move possible',playAgain:'Play again',home:'Home',onlineSoon:'Online play comes in build step 5',cpu:'CPU',you:'You',turn:"’s turn",roll:'Tap the dice',pick:'Tap a glowing token',results:'Results',capt:'Captured! Bonus turn',create:'Create room',join:'Join room',ready:'Ready',leave:'Leave',needDb:'Online needs a signed-in view of this page with edit-to-play access',noRoom:'Room not found',roomFull:'Room full or already started',needReady:'Need 2+ players, all ready',lost:'Connection lost. Check your internet',c0:'Good game',c1:'Nice move',c2:'Hurry up',c3:'Oops',daily:'Daily reward',claim:'Claim',claimed:'Come back tomorrow',profile:'Profile',name:'Name',coins:'Coins',lvl:'Level',wins:'Wins',losses:'Losses',streak:'Win streak',best:'Best streak',noCoins:'Not enough coins',day:'Day',quests:'Daily quests',qPlay:'Play 3 games',qWin:'Win 1 game',qCap:'Capture 5 tokens',common:'Common',rare:'Rare',epic:'Epic',deal:'Daily deal -30%',lockedLv:'Needs level',tAv:'Avatars',bPlay:'Played',bWin:'Win',bSecond:'2nd place',bCap:'Captures',bHome:'Tokens home',bStreak:'Win streak',bFirst:'First win today',bLevel:'Level up',account:'Account',delAcc:'Delete My Account',privacy:'Privacy Policy',terms:'Terms',delPage:'Delete-account page',welcome:'Welcome!',cont:'Continue',yourName:'Your nickname',agree:'I agree to the {p} and {t}',delWarn:'This permanently deletes your profile, coins, purchases, stats, friends list and online data. It cannot be undone.',typeDel:'Type DELETE to confirm',delGo:'Delete everything',cancel:'Cancel',deleted:'Your data has been deleted.',partial:'Some online data could not be deleted. Use the request form on the delete-account page.',offline:'You are offline. Online features are paused.',shop:'Shop',modes:'More modes',quick:'Quick Mode (2 tokens)',team:'Team Mode 2v2',tour:'Tournament',leader:'Leaderboard',friends:'Friends',dailyT:'Daily',allT:'All-time',round:'Round',champ:'Champion!',nextR:'Next round',retryT:'Try again',teamWin:'Winning team',trophies:'Trophies',myCode:'Your friend code',invite:'Invite friends',add:'Add',codeNF:'Code not found',copied:'Invite copied',noFr:'No friends yet',tBoard:'Boards',tDice:'Dice',tToken:'Tokens',equip:'Equip',bought:'Unlocked!',chooseStart:'Choose how you want to play',emailStart:'Continue with Email',guestStart:'Play as Guest',offlineStart:'Play Offline',offlineHint:'Offline games work without internet'},
+hi:{vsCpu:'कंप्यूटर के साथ',pass:'पास एंड प्ले',online:'ऑनलाइन',resume:'जारी रखें',settings:'सेटिंग्स',easy:'आसान',med:'मध्यम',hard:'कठिन',level:'कठिनाई',players:'खिलाड़ी',start:'शुरू करें',back:'वापस',lang:'भाषा',sound:'ध्वनि',music:'संगीत',vib:'कंपन',auto:'ऑटो-मूव',dark:'डार्क मोड',three6:'तीन छक्के! चाल रद्द',noMove:'कोई चाल नहीं',playAgain:'फिर खेलें',home:'होम',onlineSoon:'ऑनलाइन अगले चरण में आएगा',cpu:'कंप्यूटर',you:'आप',turn:' की बारी',roll:'पासा फेंकें',pick:'चमकती गोटी चुनें',results:'नतीजे',capt:'गोटी कटी! बोनस चाल',create:'कमरा बनाएँ',join:'कमरे में जुड़ें',ready:'तैयार',leave:'छोड़ें',needDb:'ऑनलाइन के लिए साइन-इन व्यू चाहिए',noRoom:'कमरा नहीं मिला',roomFull:'कमरा भरा है या शुरू हो चुका',needReady:'2+ खिलाड़ी, सब तैयार',lost:'कनेक्शन टूटा। इंटरनेट जाँचें',c0:'अच्छा खेल',c1:'बढ़िया चाल',c2:'जल्दी करो',c3:'अरे!',daily:'रोज़ का इनाम',claim:'पाएँ',claimed:'कल फिर आएँ',profile:'प्रोफ़ाइल',name:'नाम',coins:'सिक्के',lvl:'लेवल',wins:'जीत',losses:'हार',streak:'जीत की लड़ी',best:'सबसे लंबी लड़ी',noCoins:'सिक्के कम हैं',day:'दिन',quests:'रोज़ के टास्क',qPlay:'3 गेम खेलें',qWin:'1 गेम जीतें',qCap:'5 गोटियाँ काटें',common:'आम',rare:'दुर्लभ',epic:'महान',deal:'आज का ऑफ़र -30%',lockedLv:'लेवल चाहिए',tAv:'अवतार',bPlay:'खेला',bWin:'जीत',bSecond:'दूसरा स्थान',bCap:'गोटी काटी',bHome:'गोटी घर पहुँची',bStreak:'जीत की लड़ी',bFirst:'आज की पहली जीत',bLevel:'लेवल अप',account:'खाता',delAcc:'मेरा खाता हटाएँ',privacy:'गोपनीयता नीति',terms:'शर्तें',delPage:'खाता हटाने का पेज',welcome:'स्वागत है!',cont:'आगे बढ़ें',yourName:'आपका उपनाम',agree:'मैं {p} और {t} से सहमत हूँ',delWarn:'इससे आपकी प्रोफ़ाइल, सिक्के, खरीदारी, आँकड़े, दोस्त और ऑनलाइन डेटा हमेशा के लिए हट जाएगा। यह वापस नहीं होगा।',typeDel:'पुष्टि के लिए DELETE लिखें',delGo:'सब कुछ हटाएँ',cancel:'रद्द करें',deleted:'आपका डेटा हटा दिया गया।',partial:'कुछ ऑनलाइन डेटा नहीं हट सका। खाता हटाने के पेज का फ़ॉर्म इस्तेमाल करें।',offline:'आप ऑफ़लाइन हैं। ऑनलाइन सुविधाएँ रुकी हैं।',shop:'दुकान',modes:'और मोड',quick:'क्विक मोड (2 गोटी)',team:'टीम मोड 2v2',tour:'टूर्नामेंट',leader:'लीडरबोर्ड',friends:'दोस्त',dailyT:'आज',allT:'हमेशा',round:'राउंड',champ:'चैंपियन!',nextR:'अगला राउंड',retryT:'फिर कोशिश',teamWin:'जीतने वाली टीम',trophies:'ट्रॉफ़ी',myCode:'आपका फ्रेंड कोड',invite:'दोस्तों को बुलाएँ',add:'जोड़ें',codeNF:'कोड नहीं मिला',copied:'न्योता कॉपी हुआ',noFr:'अभी कोई दोस्त नहीं',tBoard:'बोर्ड',tDice:'पासे',tToken:'गोटियाँ',equip:'लगाएँ',bought:'अनलॉक!',chooseStart:'चुनें कि आप कैसे खेलना चाहते हैं',emailStart:'ईमेल से जारी रखें',guestStart:'गेस्ट के रूप में खेलें',offlineStart:'ऑफलाइन खेलें',offlineHint:'ऑफलाइन गेम बिना इंटरनेट के चलते हैं'}};
+/* ============ GAME LOGIC (no DOM) ============ */
+const activeCols=n=>n==2?[0,2]:n==3?[0,1,2]:[0,1,2,3];
+function newState(mode,n,level,o={}){const cols=activeCols(n),tp=o.quick?2:4;return{tp,team:!!o.team,tour:o.tour||0,id:Math.random().toString(36).slice(2),mode,n,level,cols,types:cols.map((c,i)=>mode=='cpu'&&i>0?'cpu':'human'),pos:[0,1,2,3].map(()=>Array(tp).fill(0)),turn:0,phase:'roll',roll:0,sixes:0,fin:[]}}
+const sqOf=(c,p)=>p>=1&&p<=51?(START[c]+p-1)%52:-1;
+const foe=(S,c,o)=>o!=c&&!(S.team&&o%2==c%2);
+function legal(S,c,r){const o=[];S.pos[c].forEach((p,t)=>{if(p==0?r==6:(p<57&&p+r<=57))o.push(t)});return o}
+function victims(S,c,t){const s=sqOf(c,S.pos[c][t]);if(s<0||SAFE.has(s))return[];const v=[];S.cols.forEach(o=>{if(foe(S,c,o))S.pos[o].forEach((p,k)=>{if(sqOf(o,p)==s)v.push([o,k])})});return v}
+function danger(S,c,s){if(s<0||SAFE.has(s))return false;return S.cols.some(o=>foe(S,c,o)&&S.pos[o].some(p=>{const q=sqOf(o,p);if(q<0)return false;const d=(s-q+52)%52;return d>=1&&d<=6}))}
+function score(S,c,t,r,lvl){const p=S.pos[c][t],np=p==0?1:p+r;let s=Math.random();if(lvl==0)return s;
+ S.pos[c][t]=np;const cap=victims(S,c,t),sn=sqOf(c,np),dn=danger(S,c,sn);S.pos[c][t]=p;
+ s+=cap.length*100+(np==57?80:0)+(p==0?60:0)+(np>51&&p<=51?30:0)+(sn>=0&&SAFE.has(sn)?20:0)+np/10;
+ if(lvl==2){if(dn)s-=45;if(danger(S,c,sqOf(c,p)))s+=30;cap.forEach(([o,k])=>s+=S.pos[o][k]/3)}return s}
+function bestMove(S,c,r,lvl){return legal(S,c,r).map(t=>[score(S,c,t,r,lvl),t]).sort((a,b)=>b[0]-a[0])[0][1]}
+function cellOf(c,t,p){if(p==0)return[BASE[c][0]+SPOT[t][0],BASE[c][1]+SPOT[t][1]];if(p<=51)return TRACK[(START[c]+p-1)%52];if(p<=56)return HOME(c,p-52);return CNT[c]}
+/* ============ UI ============ */
+const $=s=>document.querySelector(s),W=ms=>new Promise(r=>setTimeout(r,ms));
+let S=null,gen=0,TK=[],set={sound:true,music:true,vib:true,auto:false,dark:false,lang:'en'},setup={mode:'cpu',n:4,level:1},dl=0,tmr=null,forced=false,spin=0;
+try{Object.assign(set,JSON.parse(localStorage.getItem('rr_set')||'{}'))}catch(e){}
+const t=k=>TX[set.lang][k]||k;
+function saveSet(){try{localStorage.setItem('rr_set',JSON.stringify(set))}catch(e){}applySet()}
+function applySet(){renderWel();renderRx();renderHome();applyLook();document.documentElement.dataset.theme=set.dark?'dark':'light';document.documentElement.lang=set.lang;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+ $('#gLv').innerHTML=['easy','med','hard'].map((k,i)=>`<button data-v="${i}" class="${setup.level==i?'on':''}">${t(k)}</button>`).join('');
+ $('#gN').innerHTML=[2,3,4].map(n=>`<button data-n="${n}" class="${setup.n==n?'on':''}">${n}</button>`).join('');
+ $('#tg').innerHTML=[['sound','sound'],['music','music'],['vib','vib'],['auto','auto'],['dark','dark']].map(([k,l])=>`<div class="row"><span>${t(l)}</span><button class="sw ${set[k]?'on':''}" data-k="${k}"></button></div>`).join('');
+ document.querySelectorAll('#gLang button').forEach(b=>b.classList.toggle('on',b.dataset.l==set.lang));
+ $('#bRes').style.display=hasSave()?'':'none';if(S)ui()}
+const hasSave=()=>{try{return !!localStorage.getItem('rr_save')}catch(e){return false}};
+function save(){if(S.mode=='online'){push();return}try{S.phase=='over'?localStorage.removeItem('rr_save'):localStorage.setItem('rr_save',JSON.stringify(S))}catch(e){}}
+function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',1700)}
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==id))}
+/* audio */
+let AC;function tone(f,d=.1,ty='sine',v=.15,mus){if(mus?!set.music:!set.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const vib=ms=>{if(set.vib&&navigator.vibrate)navigator.vibrate(ms)};
+let mi=0;setInterval(()=>{if(!document.hidden){tone([262,330,392,440,392,330,294,330][mi++%8]*(mi%16<8?1:1.25),.35,'triangle',.04,true)}},480);
+/* board */
+function buildBoard(){const b=$('#board');b.innerHTML='';const add=(r,c,cls,css,txt)=>{const d=document.createElement('div');d.style.cssText=`grid-row:${r+1};grid-column:${c+1};${css||''}`;if(txt)d.textContent=txt;b.appendChild(d)};
+ [0,1,2,3].forEach(c=>{const[r0,c0]=BASE[c];const d=document.createElement('div');d.style.cssText=`grid-area:${r0+1}/${c0+1}/span 6/span 6;background:var(${COL[c]});border:0;display:grid;place-items:center`;d.innerHTML='<div style="width:70%;height:70%;background:var(--cell);border-radius:14%"></div>';b.appendChild(d);
+  const ins=document.createElement('div');ins.style.cssText=`grid-area:${r0+2}/${c0+2}/span 4/span 4;display:grid;grid:1fr 1fr/1fr 1fr;border:0;place-items:center;z-index:1;pointer-events:none`;ins.innerHTML=[0,1,2,3].map(()=>`<span style="width:60%;aspect-ratio:1;border-radius:50%;background:var(${COL[c]});opacity:.35"></span>`).join('');
+  ins.style.gridArea=`${r0+2}/${c0+2}/span 4/span 4`;b.appendChild(ins)});
+ TRACK.forEach(([r,c],i)=>{const sc=START.indexOf(i);add(r,c,'',sc>=0?`background:var(${COL[sc]});color:#fff`:'',sc<0&&SAFE.has(i)?'★':sc>=0?'★':'')});
+ [0,1,2,3].forEach(c=>{for(let k=0;k<5;k++){const[r,cc]=HOME(c,k);add(r,cc,'',`background:var(${COL[c]})`)}});
+ const m=document.createElement('div');m.style.cssText='grid-area:7/7/span 3/span 3;background:conic-gradient(from -45deg,var(--c1) 0 25%,var(--c2) 0 50%,var(--c3) 0 75%,var(--c0) 0);border:0';b.appendChild(m);
+ TK=[[],[],[],[]];S.cols.forEach(c=>{for(let k=0;k<S.tp;k++){const e=document.createElement('div');e.className='tk';e.style.setProperty('--col',`var(${COL[c]})`);e.innerHTML='<i></i>';e.onclick=()=>pickToken(c,k);b.appendChild(e);TK[c][k]=e}})}
+function renderTokens(){const g={};S.cols.forEach(c=>S.pos[c].forEach((p,k)=>{const[r,cc]=cellOf(c,k,p);(g[r+','+cc]=g[r+','+cc]||[]).push([c,k,r,cc])}));
+ Object.values(g).forEach(a=>a.forEach(([c,k,r,cc],i)=>{const e=TK[c][k];e.style.left=cc/15*100+'%';e.style.top=r/15*100+'%';const i2=e.firstChild;i2.style.setProperty('--dx',a.length>1?((i-(a.length-1)/2)*38)+'%':'0');i2.style.setProperty('--sc',a.length>1?.72:1)}))}
+/* dice */
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]},ROT={1:[0,0],2:[0,-90],3:[-90,0],4:[90,0],5:[0,90],6:[0,180]};
+$('#cube').innerHTML=[1,2,3,4,5,6].map(n=>`<div class="fc">${[...Array(9)].map((_,i)=>`<span class="${PIPS[n].includes(i)?'p':''}" ${n==1&&i==4?'style="background:#FF5A5F"':''}></span>`).join('')}</div>`).join('');
+function showDie(n){spin++;const[x,y]=ROT[n];$('#cube').style.transform=`rotateX(${x+720*spin}deg) rotateY(${y+720*spin}deg)`}
+/* ui refresh */
+const cur=()=>S.cols[S.turn],isCpu=()=>S.types[S.turn]=='cpu',canAct=()=>!isCpu()&&(S.mode!='online'||S.owners[S.turn]==OL.me);
+const pname=i=>S.types[i]=='cpu'?t('cpu'):S.mode=='online'?(S.owners[i]==OL.me?t('you'):'P'+(i+1)):S.types[i]=='cpu'?t('cpu'):S.mode=='cpu'?t('you'):'P'+(i+1);
+function ui(){const c=cur();$('#turn').innerHTML=`<b style="background:var(${COL[c]})"></b>${CN[set.lang][c]}${t('turn')}`;
+ $('#chips').innerHTML=S.cols.map((cc,i)=>{const r=S.fin.indexOf(cc);return`<div class="chip ${i==S.turn&&S.phase!='over'?'act':''}"><i style="background:var(${COL[cc]})"></i>${pname(i)}${S.team?' ·'+'AB'[cc%2]:''}${r>=0?' '+['🥇','🥈','🥉'][r]:''}</div>`}).join('');
+ const mv=S.phase=='move'&&canAct()?legal(S,c,S.roll):[];S.cols.forEach(cc=>TK[cc].forEach((e,k)=>e.classList.toggle('mv',cc==c&&mv.includes(k))));
+ $('#dice').classList.toggle('rdy',S.phase=='roll'&&canAct());$('#dice').style.filter=`drop-shadow(0 0 ${S.phase=='roll'&&canAct()?9:3}px var(${COL[c]}))`;placeDice();
+ $('#hint').textContent=!canAct()||S.phase=='over'?'':S.phase=='roll'?t('roll'):S.phase=='move'?t('pick'):'';
+ $('#tm').style.visibility=!canAct()?'hidden':'visible';$('#rx').style.display=S.mode=='online'?'flex':'none';renderTokens()}
+function placeDice(){const c=cur(),d=$('#dice');d.style.left=(c==0||c==3)?'6px':'calc(100% - 66px)';d.style.top=c<2?'3px':'calc(100% - 63px)'}
+function hopAnim(c,k){const e=TK[c][k];e.classList.remove('hp');void e.offsetWidth;e.classList.add('hp')}
+function armTimer(){clearInterval(tmr);dl=Date.now()+15000;const g=gen;tmr=setInterval(()=>{const f=(dl-Date.now())/15000;$('#tb').style.width=Math.max(0,f*100)+'%';if(f<=0){clearInterval(tmr);if(g!==gen)return;forced=true;if(S.phase=='roll')doRoll();else if(S.phase=='move')play(bestMove(S,cur(),S.roll,1))}},100)}
+/* turn flow */
+async function startTurn(){const g=gen;S.phase='roll';S.roll=0;forced=false;save();ui();if(isCpu()){if(S.mode=='online'&&!drv())return;await W(800);if(g===gen)doRoll()}else if(canAct())armTimer()}
+async function doRoll(){if(S.phase!='roll')return;const g=gen;clearInterval(tmr);S.phase='rolling';ui();S.roll=1+Math.floor(Math.random()*6);showDie(S.roll);push();tone(300,.08,'square',.08);vib(30);await W(900);if(g!==gen)return;afterRoll()}
+async function afterRoll(){const g=gen,c=cur(),r=S.roll;S.sixes=r==6?S.sixes+1:0;
+ if(S.sixes==3){toast(t('three6'));S.sixes=0;await W(1100);if(g===gen)nextTurn();return}
+ const L=legal(S,c,r);if(!L.length){toast(t('noMove'));await W(900);if(g===gen)nextTurn();return}
+ S.phase='move';push();ui();
+ if(isCpu()){await W(700);if(g===gen)play(bestMove(S,c,r,S.level))}
+ else if(set.auto||forced||L.length==1||L.every(k=>S.pos[c][k]==S.pos[c][L[0]])){await W(450);if(g===gen)play(bestMove(S,c,r,1))}else armTimer()}
+function pickToken(c,k){if(S&&S.phase=='move'&&canAct()&&c==cur()&&legal(S,c,S.roll).includes(k))play(k)}
+async function play(k){const g=gen,c=cur(),p=S.pos[c][k],np=p==0?1:p+S.roll;clearInterval(tmr);S.phase='anim';ui();
+ if(p==0){S.pos[c][k]=1;renderTokens();hopAnim(c,k);tone(520,.1,'triangle');await W(300)}
+ else for(let q=p+1;q<=np;q++){S.pos[c][k]=q;renderTokens();hopAnim(c,k);tone(480+q*5,.06,'triangle');vib(8);await W(150);if(g!==gen)return}
+ if(g!==gen)return;const v=victims(S,c,k);S.cap=S.cap||{};S.hm=S.hm||{};S.cap[c]=(S.cap[c]||0)+v.length;if(np==57)S.hm[c]=(S.hm[c]||0)+1;
+ if(v.length){toast(t('capt'));tone(700,.4,'sawtooth',.1);vib([60,40,60]);v.forEach(([o,j])=>{TK[o][j].classList.add('fly');S.pos[o][j]=0});renderTokens();await W(750);v.forEach(([o,j])=>TK[o][j].classList.remove('fly'));if(g!==gen)return}
+ const done=S.pos[c].every(x=>x==57);if(done&&!S.fin.includes(c)){S.fin.push(c);tone(880,.4,'triangle',.2);ui()}
+ if(over())return endGame();
+ const bonus=(S.roll==6||v.length||np==57)&&!done;bonus?startTurn():nextTurn()}
+const over=()=>S.team?[[0,2],[1,3]].some(m=>m.every(c=>S.fin.includes(c))):S.fin.length>=S.cols.length-1;
+function nextTurn(){S.sixes=0;do{S.turn=(S.turn+1)%S.cols.length}while(S.fin.includes(cur()));startTurn()}
+function endGame(){S.cols.filter(c=>!S.fin.includes(c)).sort((a,b)=>S.pos[b].reduce((x,y)=>x+y)-S.pos[a].reduce((x,y)=>x+y)).forEach(c=>S.fin.push(c));S.phase='over';clearInterval(tmr);save();ui();showResults()}
+function showResults(){$('#rw').textContent=award();extra();$('#rks').innerHTML=S.fin.map((c,i)=>`<div class="rk"><span>${['🥇','🥈','🥉','4'][i]}</span><i style="background:var(${COL[c]})"></i>${pname(S.cols.indexOf(c))}</div>`).join('');
+ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.3,'triangle',.2),i*140));vib([100,60,100,60,200]);$('#mRes').classList.add('on');confetti()}
+function launch(){S.tp=S.tp||4;gen++;buildBoard();show('game');if(S.tour)toast(t('round')+' '+S.tour+'/4');else if(S.team)toast('A: 🔴🟡  B: 🟢🔵');ui();showDie(S.roll||1);if(S.phase=='over')return;if(S.phase=='move')afterResume();else startTurn()}
+function afterResume(){const g=gen;S.phase='move';ui();if(isCpu())W(500).then(()=>g===gen&&play(bestMove(S,cur(),S.roll,S.level)));else armTimer()}
+function confetti(){const cv=$('#cf'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;const P=[...Array(140)].map(()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height/2,vx:Math.random()*4-2,vy:2+Math.random()*4,s:5+Math.random()*6,c:['#FF5A5F','#2EC27E','#FFC93C','#3D8BFD','#7C4DFF','#FF8A3D'][Math.random()*6|0]}));let n=0;(function f(){x.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.s,p.s*1.6)});if(n++<200)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})()}
+/* ============ PROGRESSION (stored on this device) ============ */
+const AV=['🦊','🐼','🐯','🦁','🐸','🐵','🦄','🐙'],DR=[10,20,30,40,50,75,100];
+let P={name:'Player',av:'🦊',coins:50,q:{dk:'',pg:0,w:0,c:0,done:[]},agreed:false,friends:[],trophies:0,dk:'',dw:0,fc:'',own:['bt:classic','ds:classic','ts:classic'],eq:{bt:'classic',ds:'classic',ts:'classic'},wins:0,losses:0,ws:0,bs:0,xp:0,dLast:'',dDay:0,last:''};
+const P0=JSON.stringify(P);
+try{Object.assign(P,JSON.parse(localStorage.getItem('rr_prof')||'{}'))}catch(e){}
+function saveP(){try{localStorage.setItem('rr_prof',JSON.stringify(P))}catch(e){}renderHome()}
+const lvlOf=x=>1+Math.floor(x/100),dkey=d=>d.toLocaleDateString('en-CA');
+function dailyInfo(){const today=dkey(new Date()),y=new Date();y.setDate(y.getDate()-1);const ok=P.dLast!=today;return{ok,next:ok?(P.dLast==dkey(y)?P.dDay%7+1:1):P.dDay}}
+function renderHome(){$('#bQ').style.animation=qReady()?'bn .7s infinite alternate':'';$('#bProf').textContent=P.av+' '+P.name+' · 🪙 '+P.coins;$('#bDaily').style.animation=dailyInfo().ok?'bn .7s infinite alternate':''}
+function renderProf(){$('#pn').value=P.name;$('#av').innerHTML=avList().map((a,i)=>`<button data-a="${i}" class="${P.av==a?'on':''}" style="font-size:22px">${a}</button>`).join('');$('#xb').style.width=P.xp%100+'%';
+ $('#st').innerHTML=[['coins',P.coins],['lvl',lvlOf(P.xp)],['wins',P.wins],['losses',P.losses],['streak',P.ws],['best',P.bs],['trophies',P.trophies]].map(([k,v])=>`<div>${v}<small>${t(k)}</small></div>`).join('')}
+function renderDaily(){const d=dailyInfo();$('#dg').innerHTML=DR.map((r,i)=>`<div class="${d.ok?(i==d.next-1?'cur':i<d.next-1?'dn':''):(i<d.next?'dn':'')}">${t('day')} ${i+1}<br>🪙 ${r}</div>`).join('');const b=$('#bClaim');b.textContent=d.ok?t('claim')+' 🪙 '+DR[d.next-1]:t('claimed');b.disabled=!d.ok;b.style.opacity=d.ok?1:.5}
+function claimDaily(){const d=dailyInfo();if(!d.ok)return;P.coins+=DR[d.next-1];P.dLast=dkey(new Date());P.dDay=d.next;saveP();renderDaily();tone(880,.3,'triangle',.2);vib(40);toast('🪙 +'+DR[d.next-1])}
+const QUESTS=[['qPlay','pg',3,20],['qWin','w',1,30],['qCap','c',5,25]];
+function qFresh(){const k=dkey(new Date());if(!P.q||P.q.dk!=k)P.q={dk:k,pg:0,w:0,c:0,done:[]}}
+const qReady=()=>{qFresh();return QUESTS.some((q,i)=>P.q[q[1]]>=q[2]&&!P.q.done.includes(i))};
+function renderQ(){qFresh();$('#qL').innerHTML=QUESTS.map((q,i)=>{const v=Math.min(P.q[q[1]],q[2]),dn=P.q.done.includes(i),ok=v>=q[2]&&!dn;return`<div class="row" style="gap:8px"><div style="flex:1"><b>${t(q[0])}</b> <small>${v}/${q[2]}</small><div style="height:8px;border-radius:9px;background:var(--line);overflow:hidden"><div style="height:100%;width:${v/q[2]*100}%;background:var(--c1)"></div></div></div><button class="btn ${ok?'o':'g'}" style="width:auto;padding:8px 14px;font-size:15px" ${ok?'':'disabled'} data-qc="${i}">${dn?'✓':'🪙 '+q[3]}</button></div>`}).join('')}
+function claimQ(i){qFresh();const q=QUESTS[i];if(P.q[q[1]]<q[2]||P.q.done.includes(i))return;P.q.done.push(i);P.coins+=q[3];saveP();renderQ();tone(880,.3,'triangle',.2);vib(40);toast('🪙 +'+q[3])}
+const avList=()=>AV.concat(SH.av.map(x=>x[0]).filter(a=>owns('av',a)));
+function award(){if(!S||!S.id||S.mode=='pass'||P.last==S.id)return $('#rw').textContent;const seat=S.mode=='online'?S.owners.indexOf(OL.me):0;if(seat<0)return'';P.last=S.id;qFresh();
+ const col=S.cols[seat],r=S.fin.indexOf(col),tw=S.team&&[[0,2],[1,3]].find(m=>m.every(c=>S.fin.includes(c))),w=S.team?!!(tw&&tw.includes(col)):r==0,dk=dkey(new Date());
+ if(P.dk!=dk){P.dk=dk;P.dw=0}
+ const cp=Math.min((S.cap||{})[col]||0,10),hm=Math.min((S.hm||{})[col]||0,4),L=[[t('bPlay'),10]];
+ if(w)L.push([t('bWin'),50]);else if(r==1)L.push([t('bSecond'),15]);
+ if(cp)L.push([t('bCap')+' ×'+cp,cp*2]);if(hm)L.push([t('bHome')+' ×'+hm,hm*3]);
+ if(w&&P.ws>=1)L.push([t('bStreak')+' '+(P.ws+1),Math.min(P.ws,5)*5]);if(w&&P.dw==0)L.push([t('bFirst'),25]);
+ const l0=lvlOf(P.xp);P.xp+=20+(w?30:0);for(let l=l0+1;l<=lvlOf(P.xp);l++)L.push([t('bLevel')+' '+l,20*l]);
+ if(w){P.wins++;P.ws++;P.bs=Math.max(P.bs,P.ws);P.dw++}else{P.losses++;P.ws=0}
+ P.q.pg++;if(w)P.q.w++;P.q.c+=(S.cap||{})[col]||0;
+ const c=L.reduce((a,x)=>a+x[1],0);P.coins+=c;saveP();lbPush();
+ $('#bk').innerHTML=L.map(x=>`<div class="row" style="padding:1px 0"><span>${x[0]}</span><b>+${x[1]}</b></div>`).join('');
+ return'🪙 +'+c+'  ·  '+t('lvl')+' '+lvlOf(P.xp)}
+function hint(){if(!S||S.phase!='move'||!canAct())return;if(P.coins<10)return toast(t('noCoins'));P.coins-=10;saveP();const e=TK[cur()][bestMove(S,cur(),S.roll,2)];e.classList.add('ht');setTimeout(()=>e.classList.remove('ht'),3000)}
+$('#pn').addEventListener('input',e=>{P.name=e.target.value.slice(0,12)||'Player';saveP()});
+/* ============ SHOP (board / dice / token styles) ============ */
+const SH={bt:[['classic',0],['wooden',100],['neon',150],['space',200],['candy',120],['ocean',160]],ds:[['classic',0],['midnight',60],['candy',80],['gold',100],['ice',120]],ts:[['classic',0],['star',70],['gem',90],['hex',110],['square',50]],av:[['🐲',120],['🦅',150],['🐺',180],['🚀',220],['👑',300]]};
+const SHN={en:{classic:'Classic',wooden:'Wooden',neon:'Neon',space:'Space',midnight:'Midnight',candy:'Candy',star:'Star',gem:'Gem',ocean:'Ocean',gold:'Gold',ice:'Ice',hex:'Hex',square:'Square'},hi:{classic:'क्लासिक',wooden:'लकड़ी',neon:'नियॉन',space:'स्पेस',midnight:'मिडनाइट',candy:'कैंडी',star:'तारा',gem:'रत्न',ocean:'समुद्र',gold:'सोना',ice:'बर्फ',hex:'षट्कोण',square:'चौकोर'}};
+let shTab='bt',pv={};
+const owns=(c,id)=>P.own.includes(c+':'+id);
+function applyLook(){const b=$('#board');b.dataset.bt=P.eq.bt;b.dataset.ts=P.eq.ts;$('#dice').dataset.ds=P.eq.ds}
+function dealItem(){const all=['bt','ds','ts'].flatMap(c=>SH[c].filter(x=>x[1]>0).map(x=>[c,x[0]])),d=new Date();return all[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%all.length]}
+const need=b=>b>=200?3:b>=150?2:1,rar=b=>b>=150?['epic','#a855f7']:b>=90?['rare','#3d8bfd']:['common','#2EC27E'];
+function price(c,id){const b=SH[c].find(x=>x[0]==id)[1],d=dealItem();return d[0]==c&&d[1]==id?Math.round(b*.7):b}
+function renderShop(){const c=shTab,B=$('#pvB'),cur=pv[c]||P.eq[c],dl=dealItem(),lv=lvlOf(P.xp);
+ ['bt','ds','ts'].forEach(k=>B.dataset[k]=pv[k]||P.eq[k]);B.style.display=c=='av'?'none':'flex';
+ if(!$('#pvG').children.length)$('#pvG').innerHTML=[...Array(15)].map((_,i)=>`<div style="background:${i==0?'var(--c0)':i==7?'var(--c2)':i==14?'var(--c3)':'var(--cell)'};border:.5px solid var(--line)"></div>`).join('');
+ $('#shT').innerHTML=[['bt','tBoard'],['ds','tDice'],['ts','tToken'],['av','tAv']].map(([k,l])=>`<button data-st="${k}" class="${c==k?'on':''}">${t(l)}</button>`).join('');$('#shC').textContent='🪙 '+P.coins+' · '+t('lvl')+' '+lv;
+ $('#shL').innerHTML=SH[c].map(([id,base])=>{const pr=price(c,id),o=owns(c,id),e=c=='av'?P.av==id:P.eq[c]==id,lk=lv<need(base),isD=dl[0]==c&&dl[1]==id,[rn,rc]=rar(base),sm='width:auto;padding:8px 14px;font-size:15px';
+  return`<div class="row" style="gap:6px"><b style="flex:1">${c=='av'?id:SHN[set.lang][id]||id} <small style="color:${rc}">● ${t(rn)}</small>${isD?' <small style="color:var(--a2)">'+t('deal')+'</small>':''}${cur==id&&c!='av'?' 👁':''}</b>${c!='av'?`<button class="ib" data-sp="${id}">👁</button>`:''}${o?`<button class="btn ${e?'g':'o'}" style="${sm}" ${e?'disabled':''} data-se="${id}">${e?'✓':t('equip')}</button>`:lk?`<button class="btn g" style="${sm}" disabled>🔒 ${t('lvl')} ${need(base)}</button>`:`<button class="btn" style="${sm}" data-sb="${id}">🪙 ${isD?'<s>'+base+'</s> ':''}${pr}</button>`}</div>`}).join('')}
+function equip(c,id){if(!owns(c,id))return;if(c=='av')P.av=id;else{P.eq[c]=id;pv[c]=id}saveP();applyLook();renderShop()}
+function buy(c,id){const b=SH[c].find(x=>x[0]==id)[1],pr=price(c,id);if(owns(c,id))return equip(c,id);if(lvlOf(P.xp)<need(b))return toast(t('lockedLv')+' '+need(b));if(P.coins<pr)return toast(t('noCoins'));P.coins-=pr;P.own.push(c+':'+id);tone(880,.3,'triangle',.2);vib(40);toast(t('bought'));equip(c,id)}
+/* ============ ONLINE (shared db rooms) ============ */
+let OL=null,unsub=null,lastV=0,FB_AUTH=null;const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+async function olInit(){
+ if(OL)return OL;
+ try{
+  if(!window.firebase || !window.RANGIL_FIREBASE_CONFIG || !window.RANGIL_FIREBASE_CONFIG.apiKey){
+   toast('Firebase config missing — add your Firebase config first');return null;
+  }
+  if(!firebase.apps.length)firebase.initializeApp(window.RANGIL_FIREBASE_CONFIG);
+  const auth=firebase.auth(),db=firebase.firestore();FB_AUTH=auth;
+  await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+  if(!auth.currentUser)await auth.signInAnonymously();
+  OL={db,me:auth.currentUser.uid,vv:0};
+ }catch(e){console.error('Firebase init:',e);toast('Firebase connection failed: '+(e.code||e.message||'check config'));return null}
+ return OL;
+}
+async function olOpen(){const st=$('#fbStatus');$('#mOn').classList.add('on');if(st)st.textContent='Connecting to Firebase…';try{const x=await olInit();if(!x){if(st)st.textContent='Firebase sign-in failed. Check the message and setup.';return}if(st)st.textContent='Connected ✓ '+(FB_AUTH.currentUser.isAnonymous?'Guest account':'Signed in');}catch(e){if(st)st.textContent='Error: '+(e.code||e.message);toast('Firebase: '+(e.code||e.message||'connection error'))}}
+async function fbAccount(make){try{if(!await olInit())throw new Error('Firebase did not initialize');const email=$('#fbEmail').value.trim(),pass=$('#fbPass').value;if(!email||pass.length<6)throw new Error('Enter email and password (at least 6 characters).');const cred=firebase.auth.EmailAuthProvider.credential(email,pass);let result;if(FB_AUTH.currentUser&&FB_AUTH.currentUser.isAnonymous&&make)result=await FB_AUTH.currentUser.linkWithCredential(cred);else if(make)result=await FB_AUTH.createUserWithEmailAndPassword(email,pass);else result=await FB_AUTH.signInWithEmailAndPassword(email,pass);OL.me=result.user.uid;$('#fbStatus').textContent='Signed in ✓ '+result.user.email;toast(make?'Account created':'Logged in');show('home');$('#mOn').classList.remove('on');}catch(e){console.error('Account error',e);const msg=e.code||e.message||'unknown error';$('#fbStatus').textContent='Sign-in error: '+msg;toast('Sign-in error: '+msg)}}
+const bump=()=>++OL.vv,fail=(e)=>{console.error('Online error',e);toast((e&&e.code?e.code+': ':'')+(e&&e.message?e.message:t('lost')))};
+async function createRoom(){
+ try{
+  const online=await olInit();
+  if(!online){toast('Online setup failed. Open Online and check Firebase connection.');return}
+  if(!OL.me){toast('Guest sign-in missing. Please tap Play as Guest again.');return}
+  const code=[...Array(5)].map(()=>CH[Math.random()*32|0]).join('');
+  await OL.db.doc('rooms/'+code).set({host:OL.me,status:'lobby',players:[{id:OL.me,ready:true}],v:bump()});
+  enter(code);
+ }catch(e){console.error('Create room failed:',e);toast('Room create failed: '+(e.code||e.message||'Check internet and Firebase rules'));}
+}
+async function joinRoom(){const code=$('#jc').value.trim().toUpperCase();if(code.length!=5)return;const r=OL.db.doc('rooms/'+code),sn=await r.get();if(!sn.exists)return toast(t('noRoom'));const d=sn.data(),has=d.players.some(p=>p.id==OL.me);
+ if(!has&&(d.status!='lobby'||d.players.length>=4))return toast(t('roomFull'));if(!has)await r.update({players:[...d.players,{id:OL.me,ready:false}],v:Math.max(OL.vv,d.v)+1});enter(code)}
+function enter(code){OL.code=code;OL.ref=OL.db.doc('rooms/'+code);lastV=0;S=null;unsub&&unsub();unsub=OL.ref.onSnapshot(onRoom,fail);lastM=-1;hbStart();$('#mOn').classList.remove('on');$('#mLb').classList.add('on')}
+function onRoom(sn){if(!sn.exists){if(OL.ref)leaveLocal();return}const d=sn.data();OL.d=d;if(lastM===-1)lastM=d.m?d.m.n:0;else if(d.m&&d.m.n!=lastM){lastM=d.m.n;showM(d.m)}OL.vv=Math.max(OL.vv,d.v||0);
+ if(d.status=='lobby'){S=null;gen++;clearInterval(tmr);$('#mRes').classList.remove('on');show('home');$('#mLb').classList.add('on');return renderLobby(d)}
+ $('#mLb').classList.remove('on');if(d.w==OL.me&&S&&S.mode=='online')return;if(d.v<=lastV||!d.S)return;lastV=d.v;applyRemote(JSON.parse(d.S))}
+function renderLobby(d){$('#lbC').textContent=OL.code;const cs=activeCols(d.players.length),host=d.host==OL.me;$('#lbP').innerHTML=d.players.map((p,i)=>`<div class="rk"><i style="background:var(${COL[cs[i]]})"></i>${p.id==OL.me?t('you'):'P'+(i+1)}${p.id==d.host?' 👑':''}<span style="margin-left:auto">${p.ready?'✅':'⏳'}</span></div>`).join('');$('#bStart').style.display=host?'':'none';$('#bRdy').style.display=host?'none':''}
+function toggleReady(){const d=OL.d;OL.ref.update({players:d.players.map(p=>p.id==OL.me?{...p,ready:!p.ready}:p),v:bump()}).catch(fail)}
+function startRoom(){const d=OL.d;if(d.host!=OL.me)return;if(d.players.length<2||d.players.some(p=>!p.ready))return toast(t('needReady'));const s=newState('online',d.players.length,1);s.types=s.cols.map(()=>'human');s.owners=d.players.map(p=>p.id);OL.ref.update({status:'playing',S:JSON.stringify(s),w:OL.me,v:bump()}).catch(fail)}
+function push(f){if(!OL||!OL.ref||!S||S.mode!='online'||(!f&&S.owners[S.turn]!=OL.me&&!(S.types[S.turn]=='cpu'&&drv())&&S.phase!='over'))return;OL.ref.update({S:JSON.stringify(S),w:OL.me,v:bump()}).catch(fail)}
+function applyRemote(inc){const first=!S||S.mode!='online'||!$('#game').classList.contains('on'),pr=S&&S.roll;S=inc;if(first){gen++;buildBoard();show('game');showDie(S.roll||1)}else if(S.roll&&S.roll!=pr)showDie(S.roll);ui();
+ if(S.phase=='over'){if(!$('#mRes').classList.contains('on'))showResults();return}
+ if((S.owners[S.turn]==OL.me||(S.types[S.turn]=='cpu'&&drv()))&&S.phase=='roll')startTurn()}
+function againRoom(){const d=OL.d;OL.ref.update({status:'lobby',S:null,players:d.players.map(p=>({...p,ready:p.id==d.host})),v:bump()}).catch(fail)}
+async function leaveRoom(){const r=OL.ref,d=OL.d;unsub&&unsub();unsub=null;try{const p=d.players.filter(x=>x.id!=OL.me);p.length?await r.update({players:p,host:d.host==OL.me?p[0].id:d.host,v:bump()}):await r.delete()}catch(e){}leaveLocal()}
+function leaveLocal(){hbStop();unsub&&unsub();unsub=null;OL.ref=null;OL.d=null;S=null;gen++;clearInterval(tmr);['mLb','mRes','mOn'].forEach(i=>$('#'+i).classList.remove('on'));show('home');applySet()}
+addEventListener('offline',fail);
+/* ============ LEGAL PAGES, ACCOUNT DELETION, WELCOME, NETWORK ============ */
+const CONTACT='support@example.com',PUB=['privacy-policy','delete-account','terms'];let prevScr='home',wA=P.av;
+const PUBS={'privacy-policy':['Privacy Policy',`<p><i>Last updated: 4 December 2026</i></p><h3>Who we are</h3><p>Rangil Ludo is a family-friendly Ludo-style board game. Contact: <a href="mailto:${CONTACT}">${CONTACT}</a>.</p><h3>What we collect</h3><ul><li><b>Profile:</b> the display name and avatar you choose. Please use a nickname, not your real name.</li><li><b>Sign-in:</b> online features use the sign-in of the platform that hosts this page; we receive an opaque user ID, not your email. In builds that use Google sign-in with Firebase Authentication, we also receive your Google name, email address and profile photo.</li><li><b>Game data:</b> wins, losses, win streak, level, coins, purchases, daily-reward progress, friend code and friends list, leaderboard entries, room and game state, and emoji or quick-chat messages sent during online games.</li><li><b>Usage data:</b> our hosting and database providers (including Firebase/Google where used) may log technical data such as IP address, device and app identifiers, and connection or crash logs.</li></ul><h3>How we use it</h3><p>To run the game, show leaderboards, friends and rooms, keep your progress, and fix problems. This app has no ads and no real-money purchases; coins are earned only by playing.</p><h3>Sharing</h3><p>We do not sell your personal data. Your display name, avatar, wins and level are visible to other players on leaderboards, friend lists and in rooms you join. Providers that host or process data for us act on our behalf.</p><h3>Storage and retention</h3><p>Your profile, settings and unfinished games are kept on your device. Online data is kept until you delete it.</p><h3>Your choices</h3><p>Delete your account and data any time in Settings &gt; Account &gt; Delete My Account, or use the <a href="#delete-account">delete-account page</a>.</p><h3>Children</h3><p>We do not knowingly collect personal information from children under 13 beyond the nickname and avatar they choose. Parents can contact us to review or delete a child's data.</p><h3>Changes</h3><p>We will update this page and its date when the policy changes.</p>`],
+'terms':['Terms of Use',`<p><i>Last updated: 4 December 2026</i></p><h3>Using the game</h3><p>Rangil Ludo is free to play for fun. Play fairly: no cheating, no harassment, and no offensive names or messages.</p><h3>No real money</h3><p>Coins have no cash value and cannot be bought or sold.</p><h3>Your profile</h3><p>You are responsible for activity on your device and profile. We may remove names, scores or accounts that break these rules.</p><h3>As is</h3><p>The game is provided as is, without guarantees. Online features may change or pause.</p><h3>Privacy and contact</h3><p>See the <a href="#privacy-policy">Privacy Policy</a>. Questions: <a href="mailto:${CONTACT}">${CONTACT}</a>.</p>`],
+'delete-account':['Delete Your Account',`<p>You can delete your Rangil Ludo account and data in two ways.</p><h3>In the app</h3><p>Open Settings &gt; Account &gt; Delete My Account, then type DELETE to confirm. This removes your profile, coins, purchases, stats, friends list, leaderboard entry and room data.</p><h3>By email</h3><p>If you cannot open the app, send us a request:</p><input id="dfe" type="email" placeholder="Email or friend code"><textarea id="dfm" rows="3" placeholder="Anything we should know (optional)"></textarea><button class="btn o" id="bDfSend">Send request</button><p>We reply and complete deletions within 30 days. See the <a href="#privacy-policy">Privacy Policy</a>.</p>`]};
+function route(){const h=location.hash.slice(1);if(!PUB.includes(h))return false;const a=document.querySelector('.scr.on');if(a&&a.id!='pub'&&a.id!='splash')prevScr=a.id;document.querySelectorAll('.modal').forEach(m=>m.classList.remove('on'));$('#pt').textContent=PUBS[h][0];$('#pb').innerHTML=PUBS[h][1];show('pub');return true}
+function boot(){if(!route())show(P.agreed?'startChoice':'wel')}
+function sendDel(){const a=document.createElement('a');a.href='mailto:'+CONTACT+'?subject='+encodeURIComponent('Delete my Rangil Ludo account')+'&body='+encodeURIComponent('Please delete my account.\nContact: '+$('#dfe').value+'\n'+$('#dfm').value);a.target='_blank';document.body.appendChild(a);a.click();a.remove()}
+function renderWel(){$('#wav').innerHTML=AV.map((a,i)=>`<button data-wa="${i}" class="${wA==a?'on':''}" style="font-size:22px">${a}</button>`).join('');$('#wl').innerHTML=t('agree').replace('{p}','<a href="#privacy-policy">'+t('privacy')+'</a>').replace('{t}','<a href="#terms">'+t('terms')+'</a>');$('#wn').placeholder=t('yourName');if(!$('#wn').value&&P.name!='Player')$('#wn').value=P.name}
+$('#wc').onchange=e=>{$('#bWel').disabled=!e.target.checked;$('#bWel').style.opacity=e.target.checked?1:.5};
+$('#dt').addEventListener('input',e=>$('#bDelGo').disabled=e.target.value!=='DELETE');
+function net(){const b=$('#offb');b.textContent=t('offline');b.style.display=navigator.onLine?'none':'block'}addEventListener('online',net);addEventListener('offline',net);
+async function deleteAll(){const go=$('#bDelGo'),m=$('#dm');go.disabled=true;m.textContent='…';let ok=true;
+ try{if(OL&&OL.ref){await leaveRoom();show('del')}}catch(e){}
+ try{if(await olInit()){const id=String(OL.me).replace(/[^\w-]/g,'');
+  try{await OL.db.doc('lb/'+OL.me).delete()}catch(e){ok=false}
+  try{const rs=await OL.db.collection('rooms').get();for(const d of rs.docs){const x=d.data(),pl=x.players||[];if(pl.some(p=>p.id==OL.me)){const r=OL.db.doc('rooms/'+d.id),rest=pl.filter(p=>p.id!=OL.me);rest.length?await r.update({players:rest,host:x.host==OL.me?rest[0].id:x.host,v:bump()}):await r.delete();OL.db.doc('hb/'+d.id+'-'+id).delete().catch(()=>{})}}}catch(e){ok=false}}}catch(e){ok=false}
+ try{['rr_prof','rr_set','rr_save'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+ P=JSON.parse(P0);P.fc=[...Array(6)].map(()=>CH[Math.random()*32|0]).join('');Object.assign(set,{sound:true,music:true,vib:true,auto:false,dark:false,lang:'en'});S=null;wA=P.av;$('#wn').value='';$('#wc').checked=false;$('#bWel').disabled=true;
+ m.textContent=t(ok?'deleted':'partial');renderHome();applySet();setTimeout(()=>show('wel'),ok?2200:5000)}
+/* ============ MODES / LEADERBOARD / FRIENDS ============ */
+const TL=[0,1,2,2],LINK='https://claude.ai/artifact/N4XM8o2CLaiL52ZYA3FwfM';let TO=null,LB=[],lbTab='d';
+if(!P.fc){P.fc=[...Array(6)].map(()=>CH[Math.random()*32|0]).join('');saveP()}
+function openSetup(m,o={}){setup.mode=m;setup.quick=!!o.quick;setup.team=!!o.team;if(o.team)setup.n=4;$('#sT').textContent=t(o.team?'team':o.quick?'quick':m=='cpu'?'vsCpu':'pass');$('#sLv').style.display=m=='cpu'?'':'none';$('#sPl').style.display=o.team?'none':'';applySet();$('#mSetup').classList.add('on')}
+function startTour(n){S=newState('cpu',4,TL[n-1],{quick:1,tour:n});launch()}
+function extra(){const b=$('#bAgain'),o=$('#rw2');b.textContent=t('playAgain');o.textContent='';
+ if(S.team){const w=[[0,2],[1,3]].find(m=>m.every(c=>S.fin.includes(c)));if(w)o.textContent=t('teamWin')+' '+'AB'[w[0]%2]}
+ if(S.tour){const r=S.fin.indexOf(S.cols[0]),pass=r<=(S.tour<4?1:0),fin=pass&&S.tour==4;TO={pass};
+  if(!S.tdone){S.tdone=1;if(fin){P.coins+=200;P.trophies++}else if(pass)P.coins+=25;saveP()}
+  o.textContent=fin?'🏆 '+t('champ')+' +200 🪙':pass?t('round')+' '+S.tour+' ✓ +25 🪙':t('retryT');b.textContent=pass&&!fin?t('nextR'):fin?t('playAgain'):t('retryT')}}
+async function lbPush(){try{if(!await olInit())return;await OL.db.doc('lb/'+OL.me).set({name:P.name,av:P.av,wins:P.wins,lvl:lvlOf(P.xp),dk:P.dk||'',dw:P.dk==dkey(new Date())?P.dw:0,fc:P.fc})}catch(e){}}
+async function lbLoad(){if(!await olInit()){toast(t('needDb'));return false}await lbPush();try{LB=(await OL.db.collection('lb').get()).docs.map(d=>({...d.data(),id:d.id}))}catch(e){fail();return false}return true}
+async function openLd(){if(await lbLoad()){renderLd();$('#mLd').classList.add('on')}}
+function renderLd(){const k=dkey(new Date()),d=lbTab=='d';$('#ldT').innerHTML=`<button data-lt="d" class="${d?'on':''}">${t('dailyT')}</button><button data-lt="a" class="${d?'':'on'}">${t('allT')}</button>`;
+ const rows=LB.filter(x=>d?x.dk==k&&x.dw>0:x.wins>0).sort((a,b)=>d?b.dw-a.dw:b.wins-a.wins).slice(0,20),box=$('#ldL');box.textContent='';
+ rows.forEach((x,i)=>{const r=document.createElement('div');r.className='rk';if(x.id==OL.me)r.style.color='var(--a1)';r.textContent=(i+1)+'. '+(x.av||'🙂')+' '+(x.name||'?')+' — '+(d?x.dw:x.wins)+' 🏅';box.appendChild(r)});if(!rows.length)box.textContent='—'}
+async function openFr(){if(await lbLoad()){renderFr();$('#mFr').classList.add('on')}}
+function renderFr(){$('#frC').textContent=P.fc;const box=$('#frL');box.textContent='';P.friends.forEach(f=>{const x=LB.find(y=>y.id==f.id)||{},r=document.createElement('div');r.className='rk';r.textContent=(x.av||f.a||'🙂')+' '+(x.name||f.n||'?')+' — '+t('wins')+' '+(x.wins||0)+' · '+t('lvl')+' '+(x.lvl||1);box.appendChild(r)});if(!P.friends.length)box.textContent=t('noFr')}
+async function addFr(){const c=$('#frI').value.trim().toUpperCase();if(c.length!=6)return;await lbLoad();const x=LB.find(y=>y.fc==c);if(!x||x.id==OL.me)return toast(t('codeNF'));if(!P.friends.some(f=>f.id==x.id))P.friends.push({id:x.id,n:x.name,a:x.av});saveP();$('#frI').value='';renderFr()}
+async function invite(){const tx='Join me on Rangil Ludo! Friend code: '+P.fc;try{if(navigator.share){await navigator.share({title:'Rangil Ludo',text:tx,url:LINK});return}}catch(e){}try{await navigator.clipboard.writeText(tx+' '+LINK);toast(t('copied'))}catch(e){toast(LINK)}}
+/* reactions + chat */
+const EM=['👍','😂','😮','🔥'];let lastM=0;
+function renderRx(){$('#rx').innerHTML=EM.map(e=>`<button class="ib" data-r="${e}">${e}</button>`).join('')+[0,1,2,3].map(i=>`<button class="ib" style="width:auto;padding:0 10px;font:800 13px Nunito,sans-serif" data-r="c${i}">${t('c'+i)}</button>`).join('')}
+function sendM(k){if(OL&&OL.ref)OL.ref.update({m:{w:OL.me,k,n:Math.random()}}).catch(fail)}
+function showM(m){const i=OL.d.players.findIndex(p=>p.id==m.w),e=$('#fl');e.textContent=(m.w==OL.me?t('you'):'P'+(i+1))+': '+(/^c\d$/.test(m.k)?t(m.k):m.k);e.style.display='block';tone(660,.12,'triangle',.1);clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)}
+/* heartbeat: 30s to rejoin, then CPU takes the colour */
+let hbT=null,hbU=null,hbN=0,hbSeen={};
+const alive=o=>o==OL.me||(hbSeen[o]&&Date.now()-hbSeen[o].t<30000);
+const drv=()=>OL&&S&&S.mode=='online'&&S.owners.find((o,i)=>S.types[i]!='cpu'&&alive(o))==OL.me;
+const hbId=()=>'hb/'+OL.code+'-'+String(OL.me).replace(/[^\w-]/g,'');
+function hbStart(){hbStop();const tick=()=>{if(OL.ref)OL.db.doc(hbId()).set({c:OL.code,id:OL.me,n:++hbN}).catch(()=>{})};tick();hbT=setInterval(tick,5000);
+ hbU=OL.db.collection('hb').where('c','==',OL.code).onSnapshot(q=>q.docs.forEach(d=>{const x=d.data(),h=hbSeen[x.id];if(!h||h.n!=x.n)hbSeen[x.id]={n:x.n,t:Date.now()}}),()=>{})}
+function hbStop(){clearInterval(hbT);hbU&&hbU();hbU=null;hbSeen={};try{OL&&OL.code&&OL.db.doc(hbId()).delete().catch(()=>{})}catch(e){}}
+setInterval(()=>{if(!OL||!OL.ref||!S||S.mode!='online'||S.phase=='over')return;S.owners.forEach(o=>{if(!hbSeen[o])hbSeen[o]={n:-1,t:Date.now()}});if(!drv())return;let ch=0;S.owners.forEach((o,i)=>{if(S.types[i]!='cpu'&&!alive(o)){S.types[i]='cpu';ch=1;toast('P'+(i+1)+' → '+t('cpu'))}});if(ch){push(1);ui();if(isCpu()&&S.phase!='anim')startTurn()}},3000);
+/* wiring */
+document.addEventListener('click',e=>{const b=e.target.closest('button,#dice');if(!b)return;
+ if(b.dataset.m)openSetup(b.dataset.m)
+ else if(b.dataset.v!==undefined){setup.level=+b.dataset.v;applySet()}else if(b.dataset.n){setup.n=+b.dataset.n;applySet()}
+ else if(b.dataset.x)$('#'+b.dataset.x).classList.remove('on');
+ else if(b.dataset.r)sendM(b.dataset.r);else if(b.dataset.wa!==undefined){wA=AV[b.dataset.wa];renderWel()}else if(b.dataset.qc!==undefined)claimQ(+b.dataset.qc);else if(b.dataset.q){$('#mModes').classList.remove('on');const q=b.dataset.q;if(q=='tour')startTour(1);else openSetup('cpu',{quick:q=='quick',team:q=='team'})}else if(b.dataset.lt){lbTab=b.dataset.lt;renderLd()}else if(b.dataset.st){shTab=b.dataset.st;renderShop()}else if(b.dataset.sp){pv[shTab]=b.dataset.sp;renderShop()}else if(b.dataset.sb)buy(shTab,b.dataset.sb);else if(b.dataset.se)equip(shTab,b.dataset.se);else if(b.dataset.a!==undefined){P.av=avList()[b.dataset.a];saveP();renderProf()}else if(b.dataset.k){set[b.dataset.k]=!set[b.dataset.k];saveSet()}else if(b.dataset.l){set.lang=b.dataset.l;saveSet()}
+ else if(b.id=='bGo'){$('#mSetup').classList.remove('on');S=newState(setup.mode,setup.n,setup.level,{quick:setup.quick,team:setup.team});launch()}
+ else if(b.id=='bRes'){try{S=JSON.parse(localStorage.getItem('rr_save'));launch()}catch(e){}}
+ else if(b.id=='bWel'){P.name=$('#wn').value.trim().slice(0,12)||'Player';P.av=wA;P.agreed=true;saveP();show('startChoice')}else if(b.id=='bDelAcc'){$('#mSet').classList.remove('on');$('#dt').value='';$('#bDelGo').disabled=true;$('#dm').textContent='';show('del')}else if(b.id=='bDelGo')deleteAll();else if(b.id=='bDelNo')show('home');else if(b.id=='bPubBack'){try{location.hash=''}catch(e){}show(P.agreed?prevScr:'wel')}else if(b.id=='bDfSend')sendDel();else if(b.id=='bQ'){renderQ();$('#mQ').classList.add('on')}else if(b.id=='bModes')$('#mModes').classList.add('on');else if(b.id=='bLd')openLd();else if(b.id=='bFr')openFr();else if(b.id=='bInv')invite();else if(b.id=='bAdd')addFr();else if(b.id=='bShop'){pv={};renderShop();$('#mShop').classList.add('on')}else if(b.id=='bProf'){renderProf();$('#mProf').classList.add('on')}else if(b.id=='bDaily'){renderDaily();$('#mDaily').classList.add('on')}else if(b.id=='bClaim')claimDaily();else if(b.id=='bHint')hint();else if(b.id=='bChoiceEmail'){$('#mOn').classList.add('on');$('#fbStatus').textContent='Enter your email and password to continue.'}else if(b.id=='bChoiceGuest'){/* Open the game menu immediately; Firebase must never block guest play. */$('#mOn').classList.remove('on');show('home');toast('Playing as Guest');olInit().then(x=>{if(!x)console.warn('Guest is offline; online rooms are unavailable until Firebase connects.');}).catch(e=>console.warn('Guest Firebase sign-in failed:',e));}else if(b.id=='bChoiceOffline')show('home');else if(b.id=='bOn')olOpen();else if(b.id=='bSignup')fbAccount(true);else if(b.id=='bLogin')fbAccount(false);else if(b.id=='bCreate')createRoom();else if(b.id=='bJoin')joinRoom().catch(fail);else if(b.id=='bRdy')toggleReady();else if(b.id=='bStart')startRoom();else if(b.id=='bLeave')leaveRoom();
+ else if(b.id=='bSet'||b.id=='bSet2')$('#mSet').classList.add('on');
+ else if(b.id=='bQuit'){if(S.mode=='online'){leaveRoom();return}gen++;clearInterval(tmr);if(S.phase!='over')save();show('home');applySet()}
+ else if(b.id=='bHome'){$('#mRes').classList.remove('on');if(S.mode=='online'){leaveRoom();return}gen++;show('home');applySet()}
+ else if(b.id=='bAgain'){$('#mRes').classList.remove('on');if(S.mode=='online'){againRoom();return}if(S.tour){startTour(TO&&TO.pass&&S.tour<4?S.tour+1:1);return}S=newState(S.mode,S.n,S.level,{quick:S.tp==2,team:S.team});launch()}
+ else if(b.id=='dice'&&S&&S.phase=='roll'&&canAct())doRoll()});
+applySet();net();setTimeout(boot,1500);addEventListener('hashchange',()=>{if(!route()&&$('#pub').classList.contains('on'))show(P.agreed?prevScr:'wel')});
+if(location.hostname&&!/claude/.test(location.hostname)){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script></body></html>
